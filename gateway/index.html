@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopee Mini - hoang va phat</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; }
+        header { background: #ee4d2d; color: white; padding: 15px; font-size: 22px; text-align: center; }
+        .container { padding: 30px; max-width: 1200px; margin: auto; }
+
+        .search-section { display: flex; justify-content: center; margin-bottom: 30px; gap: 10px; }
+        .search-section input { width: 400px; padding: 12px; border: 2px solid #ee4d2d; border-radius: 4px; outline: none; }
+        
+        .products { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .card { background: white; padding: 15px; border-radius: 8px; width: 220px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 5px; }
+        
+        button { background: #ee4d2d; color: white; border: none; padding: 10px 15px; margin-top: 10px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        button:hover { background: #d73211; }
+        .btn-secondary { background: #2671ff; margin-right: 10px; }
+        .btn-export { background: #28a745; } /* Màu xanh lá cho nút xuất file */
+
+        .orders { margin-top: 40px; background: white; padding: 20px; border-radius: 8px; border-left: 5px solid #ee4d2d; }
+        #orderList li { padding: 8px 0; border-bottom: 1px dashed #eee; list-style: none; }
+    </style>
+</head>
+<body>
+
+<header>🛒 Shopee Mini - hoang va phat</header>
+
+<div class="container">
+    <div class="search-section">
+        <input type="text" id="searchInput" placeholder="Tìm sản phẩm (vd: iPhone, Laptop...)">
+        <button onclick="handleSearch()">TÌM KIẾM</button>
+    </div>
+
+    <h2>Danh sách sản phẩm</h2>
+    <div class="products" id="products"></div>
+
+    <br>
+    <div class="action-buttons">
+        <button class="btn-secondary" onclick="showOrders()">Xem đơn hàng</button>
+        <button class="btn-export" onclick="exportOrders()">📥 Xuất hóa đơn (.txt)</button>
+    </div>
+
+    <div class="orders">
+        <h3>Chi tiết đơn hàng đã đặt</h3>
+        <ul id="orderList">
+            <p style="color: #999;">Chưa có đơn hàng nào được chọn.</p>
+        </ul>
+    </div>
+</div>
+
+<script>
+    let myOrders = [];
+
+    const allProducts = [
+        { name: "Laptop Dell", image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8" },
+        { name: "iPhone", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9" },
+        { name: "Gaming Keyboard", image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7" },
+        { name: "Smart Watch", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30" },
+        { name: "Headphone", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_bYyCA0YvKKYfUNR5_ln6hLf7EQBwh03KKQ&s" },
+        { name: "Gaming Mouse", image: "https://images.unsplash.com/photo-1603791440384-56cd371ee9a7" },
+        { name: "Tablet", image: "https://images.unsplash.com/photo-1593642634315-48f5414c3ad9" },
+        { name: "Camera", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=1000&auto=format&fit=crop" }
+    ];
+
+    function displayProducts(data) {
+        const div = document.getElementById("products");
+        div.innerHTML = "";
+        if (data.length === 0) {
+            div.innerHTML = "<p>Không tìm thấy sản phẩm.</p>";
+            return;
+        }
+        data.forEach(product => {
+            div.innerHTML += `
+                <div class="card">
+                    <img src="${product.image}">
+                    <h3>${product.name}</h3>
+                    <button onclick="buy('${product.name}')">Đặt mua</button>
+                </div>`;
+        });
+    }
+
+    function handleSearch() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const results = allProducts.filter(p => p.name.toLowerCase().includes(keyword));
+        displayProducts(results);
+    }
+
+    function buy(product) {
+        const orderDate = new Date().toLocaleString('vi-VN');
+        myOrders.push({ name: product, date: orderDate });
+        alert("✔ Đã thêm " + product + " vào đơn hàng!");
+    }
+
+    function showOrders() {
+        const list = document.getElementById("orderList");
+        list.innerHTML = "";
+        if (myOrders.length === 0) {
+            list.innerHTML = "<li>Chưa có đơn hàng nào.</li>";
+            return;
+        }
+        myOrders.forEach(order => {
+            list.innerHTML += `<li><b>${order.name}</b> - <small>${order.date}</small></li>`;
+        });
+    }
+
+    // --- HÀM XUẤT ĐƠN HÀNG ---
+    function exportOrders() {
+        if (myOrders.length === 0) {
+            alert("Bạn chưa có đơn hàng nào để xuất!");
+            return;
+        }
+
+        let content = "--- HOÁ ĐƠN MUA HÀNG - SHOPEE MINI ---\n";
+        content += "Ngày xuất: " + new Date().toLocaleString('vi-VN') + "\n\n";
+        
+        myOrders.forEach((order, index) => {
+            content += `${index + 1}. Sản phẩm: ${order.name} | Thời gian: ${order.date}\n`;
+        });
+
+        content += "\n--------------------------------------\n";
+        content += "Cảm ơn bạn đã sử dụng hệ thống Microservices!";
+
+        // Tạo file blob và tải về
+        const blob = new Blob([content], { type: "text/plain" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "HoaDon_ShopeeMini.txt";
+        link.click();
+    }
+
+    displayProducts(allProducts);
+</script>
+
+</body>
+</html>
